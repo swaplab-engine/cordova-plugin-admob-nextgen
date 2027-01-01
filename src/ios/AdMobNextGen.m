@@ -101,8 +101,9 @@
     if (options != nil && [options isKindOfClass:[NSDictionary class]]) {
         GADRequestConfiguration *requestConfig = GADMobileAds.sharedInstance.requestConfiguration;
 
-        if (options[@"maxAdContentRating"]) {
-            NSString *rating = options[@"maxAdContentRating"];
+        id ratingObj = options[@"maxAdContentRating"];
+        if ([ratingObj isKindOfClass:[NSString class]]) {
+            NSString *rating = (NSString *)ratingObj;
             if ([rating isEqualToString:@"G"]) {
                 requestConfig.maxAdContentRating = GADMaxAdContentRatingGeneral;
             } else if ([rating isEqualToString:@"PG"]) {
@@ -116,8 +117,8 @@
             }
         }
 
-        NSNumber *childDirected = options[@"tagForChildDirectedTreatment"];
-        NSNumber *underAge = options[@"tagForUnderAgeOfConsent"];
+        NSNumber *childDirected = [GlobalSettingsExecutor parseBooleanFromDict:options key:@"tagForChildDirectedTreatment"];
+        NSNumber *underAge = [GlobalSettingsExecutor parseBooleanFromDict:options key:@"tagForUnderAgeOfConsent"];
 
         if (childDirected != nil && [childDirected boolValue]) {
             requestConfig.ageRestrictedTreatment = GADAgeRestrictedTreatmentChild;

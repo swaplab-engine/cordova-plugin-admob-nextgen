@@ -65,8 +65,8 @@
 
     GADRequestConfiguration *requestConfiguration = GADMobileAds.sharedInstance.requestConfiguration;
 
-    NSNumber *coppaTag = [self parseBooleanFromDict:config key:@"tagForChildDirectedTreatment"];
-    NSNumber *tfuaTag = [self parseBooleanFromDict:config key:@"tagForUnderAgeOfConsent"];
+    NSNumber *coppaTag = [GlobalSettingsExecutor parseBooleanFromDict:config key:@"tagForChildDirectedTreatment"];
+    NSNumber *tfuaTag = [GlobalSettingsExecutor parseBooleanFromDict:config key:@"tagForUnderAgeOfConsent"];
 
     if (coppaTag != nil && [coppaTag boolValue]) {
         requestConfiguration.ageRestrictedTreatment = GADAgeRestrictedTreatmentChild;
@@ -74,14 +74,15 @@
     } else if (tfuaTag != nil && [tfuaTag boolValue]) {
         requestConfiguration.ageRestrictedTreatment = GADAgeRestrictedTreatmentTeen;
 
-    } else if ((coppaTag != nil && ![coppaTag boolValue]) || 
+    } else if ((coppaTag != nil && ![coppaTag boolValue]) ||
                (tfuaTag != nil && ![tfuaTag boolValue])) {
         requestConfiguration.ageRestrictedTreatment = GADAgeRestrictedTreatmentUnspecified;
 
     }
 
-    if (config[@"maxAdContentRating"] != nil) {
-        NSString *rating = config[@"maxAdContentRating"];
+    id ratingObj = config[@"maxAdContentRating"];
+    if ([ratingObj isKindOfClass:[NSString class]]) {
+        NSString *rating = (NSString *)ratingObj;
         if ([rating isEqualToString:@"G"]) {
             requestConfiguration.maxAdContentRating = GADMaxAdContentRatingGeneral;
         } else if ([rating isEqualToString:@"PG"]) {
@@ -112,25 +113,18 @@
 
 #pragma mark - Helper Parsers
 
-- (NSNumber *)parseBooleanFromDict:(NSDictionary *)dict key:(NSString *)key {
-    id value = dict[key];
++ (NSNumber *)parseBooleanFromDict:(NSDictionary *)dict key:(NSString *)key {
+    if (![dict isKindOfClass:[NSDictionary class]] || key == nil) {
+        return nil;
+    }
 
+    id value = dict[key];
     if (value == nil || [value isKindOfClass:[NSNull class]]) {
-        return nil; 
+        return nil;
     }
 
     if ([value isKindOfClass:[NSNumber class]]) {
-        return [value boolValue] ? @YES : @NO;
-    }
-
-    if ([value isKindOfClass:[NSString class]]) {
-        NSString *strVal = (NSString *)value;
-        if ([[strVal lowercaseString] isEqualToString:@"true"]) {
-            return @YES;
-        }
-        if ([[strVal lowercaseString] isEqualToString:@"false"]) {
-            return @NO;
-        }
+        return value;
     }
 
     return nil;

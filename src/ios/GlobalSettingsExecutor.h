@@ -8,6 +8,8 @@
 
 - (instancetype)initWithPlugin:(AdMobNextGen *)plugin;
 
++ (NSNumber *)parseBooleanFromDict:(NSDictionary *)dict key:(NSString *)key;
+
 - (void)setAppVolume:(CDVInvokedUrlCommand *)command;
 - (void)setAppMuted:(CDVInvokedUrlCommand *)command;
 - (void)setRequestConfiguration:(CDVInvokedUrlCommand *)command;

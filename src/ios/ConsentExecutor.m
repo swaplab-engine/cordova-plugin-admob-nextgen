@@ -1,5 +1,6 @@
 #import "ConsentExecutor.h"
 #import "AdMobNextGen.h"
+#import "GlobalSettingsExecutor.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <AppTrackingTransparency/AppTrackingTransparency.h>
 #import <AdSupport/AdSupport.h>
@@ -21,12 +22,20 @@
 - (void)requestConsentInfo:(NSDictionary *)options command:(CDVInvokedUrlCommand *)command {
     dispatch_async(dispatch_get_main_queue(), ^{
         @try {
-            BOOL debugMode = options[@"debug"] ? [options[@"debug"] boolValue] : NO;
-            NSString *manualTestDeviceId = options[@"testDeviceId"] ? options[@"testDeviceId"] : @"";
-            BOOL resetConsent = options[@"reset"] ? [options[@"reset"] boolValue] : NO;
-            BOOL tagForUnderAgeOfConsent = options[@"tagForUnderAgeOfConsent"] ? [options[@"tagForUnderAgeOfConsent"] boolValue] : NO;
+            NSDictionary *safeOptions = [options isKindOfClass:[NSDictionary class]] ? options : @{};
 
-            BOOL showFormIfRequired = options[@"showFormIfRequired"] ? [options[@"showFormIfRequired"] boolValue] : YES;
+            NSNumber *debugNumber = [GlobalSettingsExecutor parseBooleanFromDict:safeOptions key:@"debug"];
+            NSNumber *resetNumber = [GlobalSettingsExecutor parseBooleanFromDict:safeOptions key:@"reset"];
+            NSNumber *underAgeNumber = [GlobalSettingsExecutor parseBooleanFromDict:safeOptions key:@"tagForUnderAgeOfConsent"];
+            NSNumber *showFormNumber = [GlobalSettingsExecutor parseBooleanFromDict:safeOptions key:@"showFormIfRequired"];
+
+            BOOL debugMode = debugNumber != nil ? [debugNumber boolValue] : NO;
+            BOOL resetConsent = resetNumber != nil ? [resetNumber boolValue] : NO;
+            BOOL tagForUnderAgeOfConsent = underAgeNumber != nil ? [underAgeNumber boolValue] : NO;
+            BOOL showFormIfRequired = showFormNumber != nil ? [showFormNumber boolValue] : YES;
+
+            id testDeviceIdObj = safeOptions[@"testDeviceId"];
+            NSString *manualTestDeviceId = [testDeviceIdObj isKindOfClass:[NSString class]] ? (NSString *)testDeviceIdObj : @"";
 
             if (resetConsent) {
                 [UMPConsentInformation.sharedInstance reset];
